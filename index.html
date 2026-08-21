@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lubin Consultation Platform</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0b0b0b; background: #f5f4f1; }
+    .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; border-bottom: 0.5px solid #e0dfda; padding-bottom: 1rem; }
+    .logo { font-size: 20px; font-weight: 500; color: #3D2E6B; }
+    .nav { display: flex; gap: 1rem; }
+    .nav-btn { padding: 8px 16px; background: transparent; border: 0.5px solid #e0dfda; border-radius: 6px; cursor: pointer; font-size: 14px; color: #52514e; }
+    .nav-btn.active { background: #3D2E6B; color: white; border-color: #3D2E6B; }
+    .nav-btn:hover { background: #f5f4f1; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label { display: block; font-weight: 500; margin-bottom: 8px; font-size: 14px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 0.5px solid #e0dfda; border-radius: 6px; font-size: 14px; font-family: inherit; }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+    .btn { padding: 12px 16px; border: none; border-radius: 6px; font-weight: 500; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: #3D2E6B; color: white; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary { background: transparent; border: 0.5px solid #e0dfda; color: #0b0b0b; }
+    .btn-secondary:hover { background: #fcfcfb; }
+    .core10-container { background: #EAE7F5; padding: 16px; border-radius: 8px; margin: 1rem 0; }
+    .core10-question { margin-bottom: 1.2rem; }
+    .core10-question label { font-size: 13px; font-weight: 500; margin-bottom: 6px; display: block; }
+    .core10-question input[type="range"] { width: 100%; margin-bottom: 4px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+    .stat-card { background: white; border: 0.5px solid #e0dfda; border-radius: 8px; padding: 1rem; text-align: center; }
+    .stat-label { font-size: 12px; color: #52514e; margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 500; color: #3D2E6B; }
+    .responses-list { border: 0.5px solid #e0dfda; border-radius: 8px; overflow: hidden; }
+    .response-item { padding: 1rem 1.25rem; border-bottom: 0.5px solid #e0dfda; display: flex; justify-content: space-between; align-items: start; }
+    .response-item:last-child { border-bottom: none; }
+    .response-name { font-weight: 500; margin-bottom: 4px; }
+    .response-info { font-size: 13px; color: #52514e; }
+    .escalation-flag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+    .escalation-flag.proceed { background: #E6F5E6; color: #0F6E56; }
+    .escalation-flag.escalate { background: #FFE6E6; color: #A32D2D; }
+    .chart-container { background: white; border: 0.5px solid #e0dfda; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+    .chart-title { font-size: 14px; font-weight: 500; margin-bottom: 1rem; }
+    .core10-distribution { display: flex; gap: 2px; height: 100px; align-items: flex-end; }
+    .core10-bar { flex: 1; background: #3D2E6B; border-radius: 2px; opacity: 0.7; min-height: 20px; }
+    .empty-state { text-align: center; padding: 3rem 1rem; color: #52514e; }
+    .error { color: #A32D2D; font-size: 13px; margin-top: 4px; }
+    .success { color: #0F6E56; font-size: 13px; margin-top: 4px; }
+    h2 { font-size: 18px; font-weight: 500; margin-bottom: 1.5rem; }
+    h3 { font-size: 16px; font-weight: 500; margin-top: 2rem; margin-bottom: 1rem; }
+    .form-tabs { display: flex; gap: 12px; margin-bottom: 2rem; border-bottom: 0.5px solid #e0dfda; padding-bottom: 1rem; }
+    .form-tab { padding: 8px 16px; background: transparent; border: none; cursor: pointer; font-size: 14px; border-bottom: 2px solid transparent; }
+    .form-tab.active { background: #3D2E6B; color: white; border-radius: 6px; border-bottom-color: transparent; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">Lubin Consultation Platform</div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="showSection('forms')">Forms</button>
+      <button class="nav-btn" onclick="showSection('results')">Results</button>
+      <button class="nav-btn" onclick="clearAllData()" style="background: #FFE6E6; color: #A32D2D; border-color: #FFE6E6;">Clear Data</button>
+    </div>
+  </div>
+
+  <div id="forms" class="section active">
+    <div class="form-tabs">
+      <button class="form-tab active" onclick="showForm('intake')">Pre-Consultation</button>
+      <button class="form-tab" onclick="showForm('feedback')">Feedback</button>
+      <button class="form-tab" onclick="showForm('referral')">Coach Referral</button>
+    </div>
+
+    <div id="intake-form" style="display: block;">
+      <h2>Pre-Consultation Intake</h2>
+      <form onsubmit="submitIntake(event)">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="intakeName" placeholder="Client name" required>
+        </div>
+        <div class="form-group">
+          <label>Age *</label>
+          <select id="intakeAge" required>
+            <option>Select...</option>
+            <option>18-25</option>
+            <option>26-35</option>
+            <option>36-45</option>
+            <option>46-55</option>
+            <option>56-65</option>
+            <option>65+</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="intakeEmail" placeholder="email@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Phone *</label>
+          <input type="tel" id="intakePhone" placeholder="+63 9XX XXXX XXX" required>
+        </div>
+        <div class="form-group">
+          <label>Primary Concern *</label>
+          <textarea id="intakePrimary" placeholder="Main concern..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Secondary Concern</label>
+          <textarea id="intakeSecondary" placeholder="Optional..."></textarea>
+        </div>
+        <div class="core10-container">
+          <h3 style="margin-top: 0; color: #3D2E6B;">CORE-10 Assessment (0-4)</h3>
+          <div id="core10questions"></div>
+          <div style="margin-top: 1rem; padding-top: 1rem; border-top: 0.5px solid rgba(61, 46, 107, 0.2);">
+            <p style="font-size: 13px; margin: 0;"><strong>Raw Score:</strong> <span id="coresum">0</span>/40</p>
+            <p style="font-size: 13px; margin: 4px 0 0;"><strong>Scaled Score:</strong> <span id="corescaled">0</span>/100</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Suicide Risk Screening *</label>
+          <select id="intakeSuicide" required>
+            <option>Select...</option>
+            <option>No, not at all</option>
+            <option>Rarely, fleeting thoughts</option>
+            <option>Sometimes, but not seriously</option>
+            <option>Often, with some intent</option>
+            <option>Frequently, with serious intent</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Intake</button>
+        <div id="intake-message"></div>
+      </form>
+    </div>
+
+    <div id="feedback-form" style="display: none;">
+      <h2>Post-Session Feedback</h2>
+      <form onsubmit="submitFeedback(event)">
+        <div class="form-group">
+          <label>Your Email *</label>
+          <input type="email" id="feedbackEmail" placeholder="client@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Overall Helpfulness (1-5) *</label>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" onclick="setRating(1)">1</button>
+            <button type="button" class="btn btn-secondary" onclick="setRating(2)">2</button>
+            <button type="button" class="btn btn-secondary" onclick="setRating(3)">3</button>
+            <button type="button" class="btn btn-secondary" onclick="setRating(4)">4</button>
+            <button type="button" class="btn btn-secondary" onclick="setRating(5)">5</button>
+          </div>
+          <input type="hidden" id="feedbackRating" value="0" required>
+        </div>
+        <div class="form-group">
+          <label>Did this clarify your concerns? *</label>
+          <select id="feedbackClarify" required>
+            <option>Select...</option>
+            <option>Yes, significantly</option>
+            <option>Yes, somewhat</option>
+            <option>No, not really</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Interest in ongoing therapy? *</label>
+          <select id="feedbackInterest" required>
+            <option>Select...</option>
+            <option>Yes, very interested</option>
+            <option>Yes, somewhat interested</option>
+            <option>Not sure</option>
+            <option>No, not at this time</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+        <div id="feedback-message"></div>
+      </form>
+    </div>
+
+    <div id="referral-form" style="display: none;">
+      <h2>Coach Referral</h2>
+      <form onsubmit="submitReferral(event)">
+        <div style="background: #EAE7F5; padding: 12px; border-radius: 6px; margin-bottom: 1.5rem;">
+          <p style="font-size: 13px; color: #3D2E6B; margin: 0; font-weight: 500;">Coach Information</p>
+        </div>
+        <div class="form-group">
+          <label>Your Name *</label>
+          <input type="text" id="refCoachName" placeholder="Coach name" required>
+        </div>
+        <div class="form-group">
+          <label>Your Email *</label>
+          <input type="email" id="refCoachEmail" placeholder="coach@example.com" required>
+        </div>
+        <div style="background: #EAE7F5; padding: 12px; border-radius: 6px; margin: 1.5rem 0;">
+          <p style="font-size: 13px; color: #3D2E6B; margin: 0; font-weight: 500;">Client Information</p>
+        </div>
+        <div class="form-group">
+          <label>Client Name *</label>
+          <input type="text" id="refClientName" placeholder="Client name" required>
+        </div>
+        <div class="form-group">
+          <label>Client Email *</label>
+          <input type="email" id="refClientEmail" placeholder="client@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Primary Concern *</label>
+          <textarea id="refPrimaryConcern" placeholder="Client's main concern..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Safety Concerns? *</label>
+          <select id="refSafety" required>
+            <option>Select...</option>
+            <option>No concerns</option>
+            <option>Possible suicide risk</option>
+            <option>Active crisis</option>
+            <option>Other concern</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Referral</button>
+        <div id="referral-message"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="results" class="section">
+    <h2>Dashboard & Results</h2>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-label">Total Intakes</div>
+        <div class="stat-value" id="statIntakes">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Standard Route</div>
+        <div class="stat-value" id="statProceed">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Escalations</div>
+        <div class="stat-value" id="statEscalate">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Satisfaction</div>
+        <div class="stat-value" id="statSat">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Feedback Received</div>
+        <div class="stat-value" id="statFeedback">0</div>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">CORE-10 Score Distribution</div>
+      <div class="core10-distribution" id="core10chart"></div>
+    </div>
+    <h3>Recent Intakes</h3>
+    <div class="responses-list" id="intakesList"><div class="empty-state">No intakes yet</div></div>
+    <h3>Feedback Responses</h3>
+    <div class="responses-list" id="feedbackList"><div class="empty-state">No feedback yet</div></div>
+    <h3>Coach Referrals</h3>
+    <div class="responses-list" id="referralList"><div class="empty-state">No referrals yet</div></div>
+  </div>
+</div>
+
+<script>
+const CORE10_QUESTIONS = [
+  'Felt tense, anxious or nervous',
+  'Felt sad, depressed or miserable',
+  'Felt like crying or wanted to cry',
+  'Felt panic or terror',
+  'Had difficulty sleeping',
+  'Been irritable or bad tempered',
+  'Felt unconfident about yourself',
+  'Felt unable to cope',
+  'Had difficulty concentrating',
+  'Felt stressed or under pressure'
+];
+
+let intakes = JSON.parse(localStorage.getItem('lubin_intakes')) || [];
+let feedback = JSON.parse(localStorage.getItem('lubin_feedback')) || [];
+let referrals = JSON.parse(localStorage.getItem('lubin_referrals')) || [];
+
+function showSection(section) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(section).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  if (section === 'results') updateDashboard();
+}
+
+function showForm(form) {
+  document.getElementById('intake-form').style.display = form === 'intake' ? 'block' : 'none';
+  document.getElementById('feedback-form').style.display = form === 'feedback' ? 'block' : 'none';
+  document.getElementById('referral-form').style.display = form === 'referral' ? 'block' : 'none';
+  document.querySelectorAll('.form-tab').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function initCore10() {
+  const container = document.getElementById('core10questions');
+  container.innerHTML = '';
+  CORE10_QUESTIONS.forEach((q, idx) => {
+    const div = document.createElement('div');
+    div.className = 'core10-question';
+    div.innerHTML = `<label>${q}</label><input type="range" min="0" max="4" value="0" class="core10"><span>${idx === 0 ? ' 0' : ''}</span>`;
+    container.appendChild(div);
+  });
+  document.querySelectorAll('.core10').forEach(input => {
+    input.addEventListener('input', (e) => {
+      e.target.nextElementSibling.textContent = ' ' + e.target.value;
+      updateCore10Score();
+    });
+  });
+}
+
+function updateCore10Score() {
+  const values = Array.from(document.querySelectorAll('.core10')).map(inp => parseInt(inp.value) || 0);
+  const sum = values.reduce((a, b) => a + b, 0);
+  const scaled = Math.round(sum * 2.5);
+  document.getElementById('coresum').textContent = sum;
+  document.getElementById('corescaled').textContent = scaled;
+}
+
+function setRating(rating) {
+  document.getElementById('feedbackRating').value = rating;
+  document.querySelectorAll('#feedback-form button[type="button"]').forEach((btn, idx) => {
+    if ((idx + 1) <= rating) {
+      btn.style.background = '#3D2E6B';
+      btn.style.color = 'white';
+      btn.style.borderColor = '#3D2E6B';
+    } else {
+      btn.style.background = 'transparent';
+      btn.style.color = '#0b0b0b';
+      btn.style.borderColor = '#e0dfda';
+    }
+  });
+}
+
+function submitIntake(e) {
+  e.preventDefault();
+  const core10Values = Array.from(document.querySelectorAll('.core10')).map(inp => parseInt(inp.value));
+  const sum = core10Values.reduce((a, b) => a + b, 0);
+  const scaled = Math.round(sum * 2.5);
+  const suicideRisk = document.getElementById('intakeSuicide').value;
+  const isEscalation = scaled >= 43 || suicideRisk.includes('Often') || suicideRisk.includes('Frequently');
+  
+  const intake = {
+    id: Date.now(),
+    name: document.getElementById('intakeName').value,
+    email: document.getElementById('intakeEmail').value,
+    age: document.getElementById('intakeAge').value,
+    primaryConcern: document.getElementById('intakePrimary').value,
+    core10Raw: sum,
+    core10Scaled: scaled,
+    suicideRisk: suicideRisk,
+    escalationFlag: isEscalation ? '🚨 ESCALATE' : '✓ Proceed',
+    timestamp: new Date().toLocaleString()
+  };
+  
+  intakes.push(intake);
+  localStorage.setItem('lubin_intakes', JSON.stringify(intakes));
+  document.getElementById('intake-message').innerHTML = '<div class="success">✓ Intake submitted successfully!</div>';
+  document.querySelector('#intake-form form').reset();
+  updateCore10Score();
+  setTimeout(() => { document.getElementById('intake-message').innerHTML = ''; }, 3000);
+}
+
+function submitFeedback(e) {
+  e.preventDefault();
+  const fb = {
+    id: Date.now(),
+    email: document.getElementById('feedbackEmail').value,
+    rating: parseInt(document.getElementById('feedbackRating').value),
+    clarify: document.getElementById('feedbackClarify').value,
+    interest: document.getElementById('feedbackInterest').value,
+    timestamp: new Date().toLocaleString()
+  };
+  feedback.push(fb);
+  localStorage.setItem('lubin_feedback', JSON.stringify(feedback));
+  document.getElementById('feedback-message').innerHTML = '<div class="success">✓ Feedback submitted!</div>';
+  document.querySelector('#feedback-form form').reset();
+  setTimeout(() => { document.getElementById('feedback-message').innerHTML = ''; }, 3000);
+}
+
+function submitReferral(e) {
+  e.preventDefault();
+  const ref = {
+    id: Date.now(),
+    coachName: document.getElementById('refCoachName').value,
+    coachEmail: document.getElementById('refCoachEmail').value,
+    clientName: document.getElementById('refClientName').value,
+    clientEmail: document.getElementById('refClientEmail').value,
+    primaryConcern: document.getElementById('refPrimaryConcern').value,
+    safety: document.getElementById('refSafety').value,
+    timestamp: new Date().toLocaleString()
+  };
+  referrals.push(ref);
+  localStorage.setItem('lubin_referrals', JSON.stringify(referrals));
+  document.getElementById('referral-message').innerHTML = '<div class="success">✓ Referral submitted!</div>';
+  document.querySelector('#referral-form form').reset();
+  setTimeout(() => { document.getElementById('referral-message').innerHTML = ''; }, 3000);
+}
+
+function updateDashboard() {
+  const escalateCount = intakes.filter(i => i.escalationFlag.includes('ESCALATE')).length;
+  const proceedCount = intakes.length - escalateCount;
+  const avgRating = feedback.length ? (feedback.reduce((a, b) => a + b.rating, 0) / feedback.length).toFixed(1) : '-';
+  
+  document.getElementById('statIntakes').textContent = intakes.length;
+  document.getElementById('statProceed').textContent = proceedCount;
+  document.getElementById('statEscalate').textContent = escalateCount;
+  document.getElementById('statSat').textContent = avgRating;
+  document.getElementById('statFeedback').textContent = feedback.length;
+  
+  const scoreRanges = [0, 0, 0, 0, 0];
+  intakes.forEach(i => {
+    const idx = Math.min(4, Math.floor(i.core10Scaled / 20));
+    scoreRanges[idx]++;
+  });
+  const maxScore = Math.max(...scoreRanges, 1);
+  document.getElementById('core10chart').innerHTML = scoreRanges.map(score => 
+    `<div class="core10-bar" style="height: ${(score / maxScore) * 100}%; opacity: ${0.4 + (score / maxScore) * 0.6};" title="${score} clients"></div>`
+  ).join('');
+  
+  document.getElementById('intakesList').innerHTML = intakes.length ? intakes.map(i => `
+    <div class="response-item">
+      <div>
+        <div class="response-name">${i.name}</div>
+        <div class="response-info">${i.email} • Age: ${i.age} • CORE-10: ${i.core10Scaled}/100</div>
+        <div class="response-info">Primary: ${i.primaryConcern.substring(0, 50)}...</div>
+      </div>
+      <span class="escalation-flag ${i.escalationFlag.includes('ESCALATE') ? 'escalate' : 'proceed'}">${i.escalationFlag}</span>
+    </div>
+  `).join('') : '<div class="empty-state">No intakes yet</div>';
+  
+  document.getElementById('feedbackList').innerHTML = feedback.length ? feedback.map(f => `
+    <div class="response-item">
+      <div>
+        <div class="response-name">${f.email}</div>
+        <div class="response-info">Rating: ${f.rating}/5 • Clarified: ${f.clarify} • Interest: ${f.interest}</div>
+      </div>
+    </div>
+  `).join('') : '<div class="empty-state">No feedback yet</div>';
+  
+  document.getElementById('referralList').innerHTML = referrals.length ? referrals.map(r => `
+    <div class="response-item">
+      <div>
+        <div class="response-name">${r.clientName}</div>
+        <div class="response-info">Coach: ${r.coachName} • Concern: ${r.primaryConcern.substring(0, 50)}... • Safety: ${r.safety}</div>
+      </div>
+    </div>
+  `).join('') : '<div class="empty-state">No referrals yet</div>';
+}
+
+function clearAllData() {
+  if (confirm('Clear all data? This cannot be undone.')) {
+    intakes = [];
+    feedback = [];
+    referrals = [];
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+initCore10();
+</script>
+</body>
+</html>
